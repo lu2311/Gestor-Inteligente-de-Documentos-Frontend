@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, lazy, Suspense } from 'react';
 import AppHeader from './components/AppHeader';
 import ProcessingModal from './components/ProcessingModal';
 import Chatbot from './components/Chatbot';
@@ -15,7 +15,10 @@ import {
   getDestinationEmail,
 } from './services/api';
 
-// Vistas posibles: 'upload' | 'processing' | 'results' | 'historial' | 'error'
+// El módulo AR (cámara + jsQR) se carga solo bajo demanda para no engordar el bundle inicial.
+const ArPage = lazy(() => import('./pages/ArPage'));
+
+// Vistas posibles: 'upload' | 'processing' | 'results' | 'historial' | 'error' | 'ar'
 export default function App() {
   const [view, setView] = useState('upload');
   const [documentos, setDocumentos] = useState([]);
@@ -287,6 +290,8 @@ export default function App() {
         notificaciones={notificaciones}
         onMarkAllRead={() => setNotificaciones((prev) => prev.map((n) => ({ ...n, leido: true })))}
         onClearNotifications={() => setNotificaciones([])}
+        onArClick={() => setView('ar')}
+        isArActive={view === 'ar'}
       />
 
       <div className="app-body">
@@ -326,6 +331,22 @@ export default function App() {
             onRefresh={cargarDocumentos}
             loading={loadingDocs}
           />
+        )}
+
+        {view === 'ar' && (
+          <Suspense
+            fallback={
+              <div className="py-5 text-center" role="status">
+                Cargando módulo de cámara…
+              </div>
+            }
+          >
+            <ArPage
+              onUseDocument={handleStartMobileProcessing}
+              onOpenDocument={handleVerDocumento}
+              onBack={goToUpload}
+            />
+          </Suspense>
         )}
 
         {view === 'error' && (

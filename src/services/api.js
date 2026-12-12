@@ -252,8 +252,14 @@ export async function searchDocuments(query) {
 }
 
 export async function getDocumentById(id) {
-  const response = await fetch(`${API_URL}/documents/${id}`);
-  if (!response.ok) throw new Error(`Error ${response.status}`);
+  const response = await fetch(`${API_URL}/documents/${encodeURIComponent(id)}`);
+  if (!response.ok) {
+    // Mensaje genérico (sin detalles del backend) y código HTTP en `status`
+    // para que la UI distinga 404 / 401 / 403 / resto, como en uploadDocument.
+    const error = new Error(`Error ${response.status}`);
+    error.status = response.status;
+    throw error;
+  }
   const data = await response.json();
   return normalizeDocument(data);
 }

@@ -6,6 +6,8 @@ export default function AppHeader({
   notificaciones = [],
   onMarkAllRead = () => {},
   onClearNotifications = () => {},
+  onArClick = null,
+  isArActive = false,
 }) {
   const [panelOpen, setPanelOpen] = useState(false);
   const panelRef = useRef(null);
@@ -45,6 +47,19 @@ export default function AppHeader({
           <span className="dot" />
           IA Activa
         </span>*/}
+
+        {onArClick && (
+          <button
+            type="button"
+            className={`header-icon-btn${isArActive ? ' is-active' : ''}`}
+            onClick={onArClick}
+            aria-label="Cámara AR"
+            aria-pressed={isArActive}
+          >
+            <i className="bi bi-qr-code-scan" />
+            <span className="d-none d-sm-inline">Cámara AR</span>
+          </button>
+        )}
 
         <div className="position-relative" ref={panelRef}>
           <button

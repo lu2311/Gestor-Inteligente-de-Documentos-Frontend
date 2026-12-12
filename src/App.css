@@ -124,6 +124,11 @@ body {
   color: var(--text);
 }
 
+.header-icon-btn.is-active {
+  background-color: var(--blue-soft);
+  color: var(--blue);
+}
+
 .notif-dot {
   position: absolute;
   top: 2px;
